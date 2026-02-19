@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ExHentai Cookie Tool
 
-## Getting Started
+A simple web tool to retrieve your `igneous` cookie for ExHentai access using your E-Hentai credentials.
 
-First, run the development server:
+## How It Works
+
+This tool acts as a proxy to make requests to ExHentai from a US-based server (when deployed on Vercel). Since ExHentai blocks certain regions, the proxy server helps bypass regional restrictions to retrieve the `igneous` cookie needed for ExHentai access.
+
+## Getting Your Credentials
+
+1. Go to [e-hentai.org](https://e-hentai.org) and log in
+2. Open your browser's developer tools (F12)
+3. Go to Application → Cookies → `https://e-hentai.org`
+4. Find and copy the values for:
+   - `ipb_member_id`
+   - `ipb_pass_hash`
+
+## Local Development
 
 ```bash
+# Install dependencies
+npm install
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to use the tool.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project is designed to be deployed on Vercel:
 
-## Learn More
+```bash
+# Deploy to Vercel
+npx vercel
+```
 
-To learn more about Next.js, take a look at the following resources:
+The API route is configured to run in the US East region (`iad1`) for optimal compatibility with ExHentai.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API Endpoint
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**POST** `/api/proxy`
 
-## Deploy on Vercel
+Request body:
+```json
+{
+  "ipb_member_id": "your_member_id",
+  "ipb_pass_hash": "your_pass_hash"
+}
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Response:
+```json
+{
+  "success": true,
+  "igneous": "your_igneous_cookie_value"
+}
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Tech Stack
+
+- [Next.js 15](https://nextjs.org/) - React framework
+- [Tailwind CSS](https://tailwindcss.com/) - Styling
+- [TypeScript](https://www.typescriptlang.org/) - Type safety
+
+## Security Notes
+
+- Credentials are only transmitted to our server to proxy the request
+- No credentials are logged or stored
+- All communication uses HTTPS when deployed
